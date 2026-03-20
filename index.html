@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gumma Pumping Station – Management Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1a4f7a;
+    --primary-light: #2370a8;
+    --accent: #0d9b6e;
+    --accent-light: #12c48c;
+    --warn: #e67e22;
+    --danger: #c0392b;
+    --stopped: #7f8c8d;
+    --bg: #f4f6f9;
+    --white: #ffffff;
+    --border: #dde3ec;
+    --text: #1c2b3a;
+    --text-muted: #5a6a7a;
+    --shadow: 0 2px 12px rgba(26,79,122,0.10);
+    --shadow-lg: 0 8px 32px rgba(26,79,122,0.15);
+    --radius: 10px;
+    --sidebar-w: 230px;
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ===== LOGIN ===== */
+  #loginScreen {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a4f7a 0%, #2370a8 50%, #0d9b6e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    width: 400px;
+    max-width: 95vw;
+    overflow: hidden;
+  }
+
+  .login-header {
+    background: var(--primary);
+    padding: 32px 36px 24px;
+    text-align: center;
+  }
+
+  .login-logo {
+    width: 64px;
+    height: 64px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+
+  .login-header h1 {
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .login-header p {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.82rem;
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .login-body {
+    padding: 32px 36px 36px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--white);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(35,112,168,0.1);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    width: 100%;
+    justify-content: center;
+    padding: 13px;
+    font-size: 0.98rem;
+  }
+
+  .btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); }
+
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-light); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text-muted);
+  }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #a93226; }
+
+  .btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+
+  .login-error {
+    background: #fde8e6;
+    color: var(--danger);
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: 0.87rem;
+    margin-bottom: 18px;
+    display: none;
+  }
+
+  .login-footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* ===== APP LAYOUT ===== */
+  #app { display: none; min-height: 100vh; }
+
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--primary);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  .sidebar-brand {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .sidebar-brand .brand-icon {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .sidebar-brand h2 {
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .sidebar-brand p {
+    color: rgba(255,255,255,0.55);
+    font-size: 0.72rem;
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .sidebar-nav {
+    padding: 16px 12px;
+    flex: 1;
+  }
+
+  .nav-section-label {
+    color: rgba(255,255,255,0.4);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0 8px;
+    margin: 16px 0 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: rgba(255,255,255,0.75);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    margin-bottom: 2px;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.18); color: #fff; font-weight: 600; }
+  .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .user-avatar {
+    width: 34px; height: 34px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #fff;
+  }
+
+  .user-name { color: rgba(255,255,255,0.9); font-size: 0.85rem; font-weight: 600; }
+  .user-role { color: rgba(255,255,255,0.5); font-size: 0.72rem; }
+
+  .btn-logout {
+    width: 100%;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.8);
+    border: none;
+    border-radius: 7px;
+    padding: 9px;
+    font-family: var(--font);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-logout:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+  /* ===== MAIN CONTENT ===== */
+  .main-content {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--bg);
+  }
+
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title h1 { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+  .topbar-title p { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    min-width: 260px;
+  }
+
+  .search-box input {
+    border: none;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 0.88rem;
+    color: var(--text);
+    outline: none;
+    width: 100%;
+  }
+
+  .search-box .search-icon { color: var(--text-muted); font-size: 14px; }
+
+  /* ===== PAGE SECTIONS ===== */
+  .page { display: none; padding: 28px 30px; }
+  .page.active { display: block; }
+
+  /* ===== STAT CARDS ===== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: -18px; right: -18px;
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    opacity: 0.08;
+  }
+
+  .stat-card.blue { border-left-color: var(--primary); }
+  .stat-card.blue::after { background: var(--primary); }
+  .stat-card.green { border-left-color: var(--accent); }
+  .stat-card.green::after { background: var(--accent); }
+  .stat-card.orange { border-left-color: var(--warn); }
+  .stat-card.orange::after { background: var(--warn); }
+  .stat-card.red { border-left-color: var(--danger); }
+  .stat-card.red::after { background: var(--danger); }
+  .stat-card.gray { border-left-color: var(--stopped); }
+  .stat-card.gray::after { background: var(--stopped); }
+
+  .stat-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-value { font-size: 2rem; font-weight: 700; line-height: 1.1; margin: 6px 0 2px; }
+  .stat-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+  .stat-card.blue .stat-value { color: var(--primary); }
+  .stat-card.green .stat-value { color: var(--accent); }
+  .stat-card.orange .stat-value { color: var(--warn); }
+  .stat-card.red .stat-value { color: var(--danger); }
+  .stat-card.gray .stat-value { color: var(--stopped); }
+
+  /* ===== SECTION TITLES ===== */
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    margin-left: 8px;
+  }
+
+  /* ===== STAGE BADGE ===== */
+  .stage-label {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .stage-1 { background: #dbeafe; color: #1e40af; }
+  .stage-2 { background: #d1fae5; color: #065f46; }
+  .stage-3 { background: #fde8d8; color: #9a3412; }
+
+  /* ===== STATUS BADGE ===== */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .status-badge::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .status-running { background: #d1fae5; color: #065f46; }
+  .status-running::before { background: var(--accent); }
+
+  .status-stopped { background: #f1f5f9; color: #475569; }
+  .status-stopped::before { background: #94a3b8; }
+
+  .status-repair { background: #fef3c7; color: #92400e; }
+  .status-repair::before { background: var(--warn); }
+
+  .status-breakdown { background: #fee2e2; color: #991b1b; }
+  .status-breakdown::before { background: var(--danger); }
+
+  /* ===== PUMP CARDS GRID ===== */
+  .pump-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .pump-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pump-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+    border-color: var(--primary-light);
+  }
+
+  .pump-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .pump-number {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary);
+    font-family: var(--mono);
+  }
+
+  .pump-model {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+
+  .pump-card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .pump-card-meta span { display: flex; align-items: center; gap: 6px; }
+
+  .pump-card-footer {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* ===== FILTER BAR ===== */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-chip {
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text-muted);
+    transition: all 0.18s;
+  }
+
+  .filter-chip:hover, .filter-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    width: 680px;
+    max-width: 96vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.22s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-header {
+    padding: 22px 26px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: sticky;
+    top: 0;
+    background: var(--white);
+    z-index: 10;
+  }
+
+  .modal-header h2 { font-size: 1.1rem; font-weight: 700; }
+  .modal-header p { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; }
+
+  .modal-close {
+    background: var(--bg);
+    border: none;
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .modal-close:hover { background: var(--border); }
+
+  .modal-body { padding: 22px 26px; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .detail-item label {
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .detail-item .detail-value {
+    font-size: 0.92rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .modal-footer {
+    padding: 18px 26px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* ===== EDIT FORM ===== */
+  .edit-section {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 16px;
+  }
+
+  .edit-section h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .edit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .edit-grid .full { grid-column: 1 / -1; }
+
+  /* ===== HISTORY LIST ===== */
+  .history-list { margin-top: 12px; }
+
+  .history-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  .history-item:last-child { border-bottom: none; }
+
+  .history-date {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    min-width: 90px;
+  }
+
+  /* ===== CONTACT PAGE ===== */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .contact-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    border-top: 4px solid var(--primary);
+  }
+
+  .contact-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 16px; color: var(--primary); }
+
+  .contact-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+  }
+
+  .contact-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .contact-label { font-size: 0.73rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .contact-val { font-weight: 500; color: var(--text); }
+
+  /* ===== STAGE SUMMARY ===== */
+  .stage-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stage-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stage-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 16px; }
+  .stage-mini-stats { display: flex; justify-content: space-around; gap: 8px; }
+  .stage-mini-stat { font-size: 0.78rem; color: var(--text-muted); }
+  .stage-mini-stat strong { display: block; font-size: 1.4rem; font-weight: 700; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--accent);
+    color: #fff;
+    padding: 13px 20px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    z-index: 2000;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ===== TABLE ===== */
+  .pump-table {
+    width: 100%;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border-collapse: collapse;
+    overflow: hidden;
+  }
+
+  .pump-table th {
+    background: var(--primary);
+    color: rgba(255,255,255,0.9);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 13px 16px;
+    text-align: left;
+  }
+
+  .pump-table td {
+    padding: 13px 16px;
+    font-size: 0.87rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .pump-table tr:last-child td { border-bottom: none; }
+  .pump-table tbody tr { transition: background 0.15s; }
+  .pump-table tbody tr:hover { background: #f8fafc; cursor: pointer; }
+
+  /* ===== EDIT PUMP PAGE ===== */
+  .pump-select-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 500px;
+  }
+
+  .pump-select-item {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.18s;
+  }
+
+  .pump-select-item:hover { border-color: var(--primary); }
+  .pump-select-item.selected { border-color: var(--primary); background: #eaf2fb; }
+
+  .edit-full-form {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-top: 20px;
+    max-width: 800px;
+  }
+
+  .edit-full-form h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 22px; }
+
+  .form-section { margin-bottom: 24px; }
+  .form-section-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 6px;
+    margin-bottom: 16px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 0px; }
+    .sidebar { transform: translateX(-230px); width: 230px; transition: transform 0.3s; }
+    .sidebar.open { transform: translateX(0); --sidebar-w: 230px; }
+    .main-content { margin-left: 0; }
+    .topbar { padding: 14px 16px; }
+    .page { padding: 18px 16px; }
+    .detail-grid, .edit-grid, .form-row { grid-template-columns: 1fr; }
+    .stage-summary-grid { grid-template-columns: 1fr; }
+    .search-box { min-width: 160px; }
+    .modal { max-width: 99vw; }
+  }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* Alert */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.87rem;
+    margin-bottom: 18px;
+  }
+  .alert-info { background: #e0f2fe; color: #0c4a6e; border-left: 4px solid #0ea5e9; }
+  .alert-success { background: #dcfce7; color: #14532d; border-left: 4px solid var(--accent); }
+
+  .table-wrap { overflow-x: auto; }
+  .mt-4 { margin-top: 28px; }
+  .mb-2 { margin-bottom: 14px; }
+
+  .tag { display: inline-block; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 2px 8px; font-size: 0.76rem; font-family: var(--mono); color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">💧</div>
+      <h1>Gumma Pumping Station</h1>
+      <p>Management Portal — Secure Login</p>
+    </div>
+    <div class="login-body">
+      <div class="login-error" id="loginError">⚠ Invalid username or password. Please try again.</div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="Enter your username" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">🔐 Sign In to Portal</button>
+      <div class="login-footer">Gumma Pumping Station · Water Supply Department<br>Authorized Personnel Only</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">💧</div>
+      <h2>Gumma Pumping Station</h2>
+      <p>Management Portal</p>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a class="nav-item" onclick="showPage('pumps')" data-page="pumps">
+        <span class="nav-icon">⚙️</span> Pump Details
+      </a>
+      <a class="nav-item" onclick="showPage('edit')" data-page="edit">
+        <span class="nav-icon">✏️</span> Edit Pump Data
+      </a>
+      <span class="nav-section-label">Info</span>
+      <a class="nav-item" onclick="showPage('contact')" data-page="contact">
+        <span class="nav-icon">📞</span> Contact
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">👤</div>
+        <div>
+          <div class="user-name">Hemant</div>
+          <div class="user-role">Station Operator</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">↩ Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-title">
+        <h1 id="pageTitle">Dashboard</h1>
+        <p id="pageSubtitle">Gumma Pumping Station – Overview</p>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="globalSearch" placeholder="Search pump, model, stage…" oninput="handleGlobalSearch(this.value)">
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <section class="page active" id="page-dashboard">
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <h2 class="section-title">📍 Stage-wise Summary</h2>
+      <div class="stage-summary-grid" id="stageSummary"></div>
+
+      <h2 class="section-title">🔧 All Pumps – Quick View</h2>
+      <div class="table-wrap">
+        <table class="pump-table" id="dashTable">
+          <thead>
+            <tr>
+              <th>Pump #</th>
+              <th>Stage</th>
+              <th>Model No.</th>
+              <th>Capacity</th>
+              <th>Status</th>
+              <th>Last Maintenance</th>
+              <th>Engineer</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="dashTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== PUMP DETAILS PAGE ===== -->
+    <section class="page" id="page-pumps">
+      <div class="filter-bar" id="filterBar">
+        <span style="font-size:0.83rem;font-weight:600;color:var(--text-muted);">Filter:</span>
+        <button class="filter-chip active" onclick="setFilter('all', this)">All Pumps</button>
+        <button class="filter-chip" onclick="setFilter('Running', this)">✅ Running</button>
+        <button class="filter-chip" onclick="setFilter('Stopped', this)">⛔ Stopped</button>
+        <button class="filter-chip" onclick="setFilter('Under Repair', this)">🔧 Under Repair</button>
+        <button class="filter-chip" onclick="setFilter('Breakdown', this)">🚨 Breakdown</button>
+        <button class="filter-chip" onclick="setFilter('Stage 1', this)">Stage 1</button>
+        <button class="filter-chip" onclick="setFilter('Stage 2', this)">Stage 2</button>
+        <button class="filter-chip" onclick="setFilter('Stage 3', this)">Stage 3</button>
+      </div>
+      <div class="pump-grid" id="pumpGrid"></div>
+    </section>
+
+    <!-- ===== EDIT PUMP PAGE ===== -->
+    <section class="page" id="page-edit">
+      <div class="alert alert-info">✏️ Select a pump from the list below to update its operational data. Changes are saved automatically in your browser.</div>
+      <h2 class="section-title">Select Pump to Edit</h2>
+      <div class="pump-select-list" id="pumpSelectList"></div>
+      <div id="editFormContainer"></div>
+    </section>
+
+    <!-- ===== CONTACT PAGE ===== -->
+    <section class="page" id="page-contact">
+      <div class="contact-grid">
+        <div class="contact-card">
+          <h3>🏢 Station Office</h3>
+          <div class="contact-row">
+            <span class="contact-icon">📍</span>
+            <div>
+              <div class="contact-label">Address</div>
+              <div class="contact-val">Gumma Pumping Station, Gumma Village, Himachal Pradesh – 171009</div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon">📞</span>
+            <div>
+              <div class="contact-label">Office Phone</div>
+              <div class="contact-val">+91-177-265-XXXX</div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon">📠</span>
+            <div>
+              <div class="contact-label">Fax</div>
+              <div class="contact-val">+91-177-265-XXXX</div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon">📧</span>
+            <div>
+              <div class="contact-label">Email</div>
+              <div class="contact-val">gumma.pumpstation@hpjal.gov.in</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <h3>👷 Key Personnel</h3>
+          <div class="contact-row">
+            <span class="contact-icon">🧑‍💼</span>
+            <div>
+              <div class="contact-label">Station Incharge</div>
+              <div class="contact-val">Er. R.K. Sharma<br><small style="color:var(--text-muted)">+91-94180-XXXXX</small></div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon">🔧</span>
+            <div>
+              <div class="contact-label">Chief Engineer</div>
+              <div class="contact-val">Er. Suresh Verma<br><small style="color:var(--text-muted)">+91-98050-XXXXX</small></div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon">⚡</span>
+            <div>
+              <div class="contact-label">Electrical Supervisor</div>
+              <div class="contact-val">Sh. Mohan Thakur<br><small style="color:var(--text-muted)">+91-94592-XXXXX</small></div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon">🚨</span>
+            <div>
+              <div class="contact-label">Emergency (24×7)</div>
+              <div class="contact-val" style="color:var(--danger);font-weight:700;">1800-180-5678</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <h3>🏛 Department Details</h3>
+          <div class="contact-row">
+            <span class="contact-icon">🏢</span>
+            <div>
+              <div class="contact-label">Department</div>
+              <div class="contact-val">Himachal Pradesh Jal Shakti Vibhag (HPJSV)</div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon">🌊</span>
+            <div>
+              <div class="contact-label">Division</div>
+              <div class="contact-val">Water Supply Division – Shimla Urban</div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon">📋</span>
+            <div>
+              <div class="contact-label">Station Code</div>
+              <div class="contact-val"><span class="tag">GPS-GUM-001</span></div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon">🗓️</span>
+            <div>
+              <div class="contact-label">Operational Since</div>
+              <div class="contact-val">1987</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <h3>🛠 Maintenance &amp; Support</h3>
+          <div class="contact-row">
+            <span class="contact-icon">🔩</span>
+            <div>
+              <div class="contact-label">Mechanical Team Lead</div>
+              <div class="contact-val">Sh. Ramesh Kumar<br><small style="color:var(--text-muted)">+91-97366-XXXXX</small></div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon">💡</span>
+            <div>
+              <div class="contact-label">HPSEB Coordination</div>
+              <div class="contact-val">+91-177-260-XXXX (HPSEB Shimla)</div>
+            </div>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon">📊</span>
+            <div>
+              <div class="contact-label">Working Hours</div>
+              <div class="contact-val">24 × 7 (Continuous Operation)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        ℹ️ For emergency breakdown or water supply disruption, please immediately contact the Emergency Helpline: <strong>1800-180-5678</strong> (Toll Free, 24×7)
+      </div>
+    </section>
+
+  </div><!-- end main-content -->
+</div><!-- end app -->
+
+<!-- ===== PUMP DETAIL MODAL ===== -->
+<div class="modal-overlay" id="pumpModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="modalTitle">Pump Details</h2>
+        <p id="modalSubtitle"></p>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary btn-sm" onclick="openEditFromModal()">✏️ Edit This Pump</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== AUTH =====
+const CREDENTIALS = { username: 'hemant12', password: 'gumma@pumps12' };
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  if (u === CREDENTIALS.username && p === CREDENTIALS.password) {
+    err.style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    initApp();
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('loginScreen').style.display !== 'none') doLogin();
+});
+
+function doLogout() {
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+// ===== PUMP DATA =====
+const DEFAULT_PUMPS = [
+  {
+    id: 1,
+    pumpNumber: 'P-01',
+    stage: 'Stage 1',
+    modelNumber: '226637',
+    make: 'Kirloskar Bros. Ltd.',
+    installYear: '2005',
+    capacity: '450 LPM @ 60m Head',
+    motorPower: '22 kW (30 HP)',
+    voltage: '415V AC / 3-Phase / 50 Hz',
+    currentRating: '42 A',
+    condition: 'Running',
+    isRunning: true,
+    underRepair: false,
+    lastMaintenance: '2024-11-15',
+    engineer: 'Er. Suresh Verma',
+    remarks: 'Operating normally. Last serviced on schedule.',
+    repairHistory: [
+      { date: '2024-06-10', note: 'Bearing replaced, impeller cleaned' },
+      { date: '2023-09-22', note: 'Mechanical seal replaced' }
+    ]
+  },
+  {
+    id: 2,
+    pumpNumber: 'P-02',
+    stage: 'Stage 1',
+    modelNumber: '738393',
+    make: 'Grundfos India Pvt. Ltd.',
+    installYear: '2007',
+    capacity: '500 LPM @ 65m Head',
+    motorPower: '25 kW (34 HP)',
+    voltage: '415V AC / 3-Phase / 50 Hz',
+    currentRating: '46 A',
+    condition: 'Under Repair',
+    isRunning: false,
+    underRepair: true,
+    lastMaintenance: '2024-10-08',
+    engineer: 'Sh. Mohan Thakur',
+    remarks: 'Pump stopped due to voltage fluctuation. Motor sent to workshop for winding check.',
+    repairHistory: [
+      { date: '2024-10-08', note: 'Motor winding failure — sent for rewind' },
+      { date: '2024-03-14', note: 'Shaft alignment corrected' }
+    ]
+  },
+  {
+    id: 3,
+    pumpNumber: 'P-03',
+    stage: 'Stage 1',
+    modelNumber: 'KBL-MHF-503',
+    make: 'Kirloskar Bros. Ltd.',
+    installYear: '2010',
+    capacity: '420 LPM @ 58m Head',
+    motorPower: '18.5 kW (25 HP)',
+    voltage: '415V AC / 3-Phase / 50 Hz',
+    currentRating: '36 A',
+    condition: 'Running',
+    isRunning: true,
+    underRepair: false,
+    lastMaintenance: '2024-12-01',
+    engineer: 'Sh. Ramesh Kumar',
+    remarks: 'Running smoothly. Recently serviced in December 2024.',
+    repairHistory: [
+      { date: '2024-12-01', note: 'Full overhaul — impeller, bearing, seal replaced' },
+      { date: '2024-01-05', note: 'Foot valve replaced' }
+    ]
+  },
+  {
+    id: 4,
+    pumpNumber: 'P-04',
+    stage: 'Stage 2',
+    modelNumber: 'WEG-CM-840P',
+    make: 'WEG Industries',
+    installYear: '2009',
+    capacity: '380 LPM @ 80m Head',
+    motorPower: '30 kW (40 HP)',
+    voltage: '415V AC / 3-Phase / 50 Hz',
+    currentRating: '58 A',
+    condition: 'Running',
+    isRunning: true,
+    underRepair: false,
+    lastMaintenance: '2024-11-20',
+    engineer: 'Er. Suresh Verma',
+    remarks: 'Normal operation. Stage 2 primary pump — running continuously.',
+    repairHistory: [
+      { date: '2024-11-20', note: 'Coupling replaced, lubrication done' },
+      { date: '2023-07-11', note: 'Pressure gauge replaced' }
+    ]
+  },
+  {
+    id: 5,
+    pumpNumber: 'P-05',
+    stage: 'Stage 2',
+    modelNumber: 'SFT-V200-9X',
+    make: 'Sulzer Pumps India Ltd.',
+    installYear: '2012',
+    capacity: '350 LPM @ 75m Head',
+    motorPower: '28 kW (38 HP)',
+    voltage: '415V AC / 3-Phase / 50 Hz',
+    currentRating: '54 A',
+    condition: 'Stopped',
+    isRunning: false,
+    underRepair: false,
+    lastMaintenance: '2024-09-30',
+    engineer: 'Sh. Ramesh Kumar',
+    remarks: 'Pump stopped as a standby measure. Stage 2 supply being handled by P-04 alone.',
+    repairHistory: [
+      { date: '2024-09-30', note: 'Kept on standby — no faults found' },
+      { date: '2023-12-15', note: 'Mechanical seal replaced' }
+    ]
+  },
+  {
+    id: 6,
+    pumpNumber: 'P-06',
+    stage: 'Stage 3',
+    modelNumber: 'GFL-SP3-110H',
+    make: 'Grundfos India Pvt. Ltd.',
+    installYear: '2008',
+    capacity: '310 LPM @ 95m Head',
+    motorPower: '37 kW (50 HP)',
+    voltage: '415V AC / 3-Phase / 50 Hz',
+    currentRating: '70 A',
+    condition: 'Running',
+    isRunning: true,
+    underRepair: false,
+    lastMaintenance: '2024-10-25',
+    engineer: 'Er. R.K. Sharma',
+    remarks: 'Running efficiently. Supplies to overhead reservoir at Kufri Zone.',
+    repairHistory: [
+      { date: '2024-10-25', note: 'Impeller trimmed, bearing replaced' },
+      { date: '2023-05-18', note: 'Suction pipe gasket replaced' }
+    ]
+  },
+  {
+    id: 7,
+    pumpNumber: 'P-07',
+    stage: 'Stage 3',
+    modelNumber: 'KBL-DB-404T',
+    make: 'Kirloskar Bros. Ltd.',
+    installYear: '2015',
+    capacity: '290 LPM @ 100m Head',
+    motorPower: '40 kW (54 HP)',
+    voltage: '415V AC / 3-Phase / 50 Hz',
+    currentRating: '74 A',
+    condition: 'Breakdown',
+    isRunning: false,
+    underRepair: true,
+    lastMaintenance: '2024-08-14',
+    engineer: 'Sh. Mohan Thakur',
+    remarks: 'Breakdown due to motor burnout. New motor ordered from manufacturer. Expected restoration: 2 weeks.',
+    repairHistory: [
+      { date: '2024-08-14', note: 'Motor burnout — complete motor replacement ordered' },
+      { date: '2024-02-27', note: 'Starter panel wiring repaired' }
+    ]
+  },
+  {
+    id: 8,
+    pumpNumber: 'P-08',
+    stage: 'Stage 3',
+    modelNumber: 'ABB-CRN-2580',
+    make: 'ABB India Ltd.',
+    installYear: '2018',
+    capacity: '320 LPM @ 90m Head',
+    motorPower: '35 kW (47 HP)',
+    voltage: '415V AC / 3-Phase / 50 Hz',
+    currentRating: '66 A',
+    condition: 'Running',
+    isRunning: true,
+    underRepair: false,
+    lastMaintenance: '2024-12-10',
+    engineer: 'Er. R.K. Sharma',
+    remarks: 'Newest pump in service. Running optimally. VFD drive installed for energy saving.',
+    repairHistory: [
+      { date: '2024-12-10', note: 'Routine preventive maintenance completed' }
+    ]
+  }
+];
+
+function loadPumps() {
+  const saved = localStorage.getItem('gumma_pumps');
+  if (saved) {
+    try { return JSON.parse(saved); } catch(e) {}
+  }
+  return JSON.parse(JSON.stringify(DEFAULT_PUMPS));
+}
+
+function savePumps(pumps) {
+  localStorage.setItem('gumma_pumps', JSON.stringify(pumps));
+}
+
+let pumps = [];
+let currentFilter = 'all';
+let currentPumpId = null;
+let searchQuery = '';
+
+// ===== INIT =====
+function initApp() {
+  pumps = loadPumps();
+  renderDashboard();
+  renderPumpGrid();
+  renderPumpSelectList();
+  showPage('dashboard');
+}
+
+// ===== NAVIGATION =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelector(`[data-page="${name}"]`).classList.add('active');
+
+  const titles = {
+    dashboard: ['Dashboard', 'Gumma Pumping Station – Overview'],
+    pumps: ['Pump Details', 'All Stages – 8 Pumps'],
+    edit: ['Edit Pump Data', 'Update pump status, maintenance & remarks'],
+    contact: ['Contact Information', 'Station contacts & department details']
+  };
+  document.getElementById('pageTitle').textContent = titles[name][0];
+  document.getElementById('pageSubtitle').textContent = titles[name][1];
+
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'pumps') renderPumpGrid();
+  if (name === 'edit') renderPumpSelectList();
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const running = pumps.filter(p => p.condition === 'Running').length;
+  const repair = pumps.filter(p => p.condition === 'Under Repair').length;
+  const stopped = pumps.filter(p => p.condition === 'Stopped').length;
+  const breakdown = pumps.filter(p => p.condition === 'Breakdown').length;
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card blue">
+      <div class="stat-label">Total Pumps</div>
+      <div class="stat-value">${pumps.length}</div>
+      <div class="stat-sub">Across 3 stages</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Running</div>
+      <div class="stat-value">${running}</div>
+      <div class="stat-sub">Active operation</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Under Repair</div>
+      <div class="stat-value">${repair}</div>
+      <div class="stat-sub">Maintenance in progress</div>
+    </div>
+    <div class="stat-card gray">
+      <div class="stat-label">Stopped</div>
+      <div class="stat-value">${stopped}</div>
+      <div class="stat-sub">Standby / Halted</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Breakdown</div>
+      <div class="stat-value">${breakdown}</div>
+      <div class="stat-sub">Requires urgent attention</div>
+    </div>
+  `;
+
+  const stages = ['Stage 1', 'Stage 2', 'Stage 3'];
+  document.getElementById('stageSummary').innerHTML = stages.map(s => {
+    const sp = pumps.filter(p => p.stage === s);
+    const sr = sp.filter(p => p.condition === 'Running').length;
+    const sd = sp.filter(p => p.condition !== 'Running').length;
+    return `
+      <div class="stage-card">
+        <h3>${s === 'Stage 1' ? '🔵' : s === 'Stage 2' ? '🟢' : '🟠'} ${s}</h3>
+        <div class="stage-mini-stats">
+          <div class="stage-mini-stat"><strong>${sp.length}</strong>Total</div>
+          <div class="stage-mini-stat"><strong style="color:var(--accent)">${sr}</strong>Running</div>
+          <div class="stage-mini-stat"><strong style="color:var(--warn)">${sd}</strong>Not Running</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const tbody = document.getElementById('dashTableBody');
+  tbody.innerHTML = pumps.map(p => `
+    <tr onclick="openPumpModal(${p.id})">
+      <td><strong class="tag">${p.pumpNumber}</strong></td>
+      <td><span class="stage-label ${stageClass(p.stage)}">${p.stage}</span></td>
+      <td><span class="tag">${p.modelNumber}</span></td>
+      <td>${p.capacity}</td>
+      <td>${statusBadge(p.condition)}</td>
+      <td>${p.lastMaintenance || '–'}</td>
+      <td>${p.engineer}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openPumpModal(${p.id})">View</button></td>
+    </tr>
+  `).join('');
+}
+
+// ===== PUMP GRID =====
+function renderPumpGrid() {
+  let list = pumps;
+  if (currentFilter !== 'all') {
+    if (['Stage 1','Stage 2','Stage 3'].includes(currentFilter)) {
+      list = list.filter(p => p.stage === currentFilter);
+    } else {
+      list = list.filter(p => p.condition === currentFilter);
+    }
+  }
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(p =>
+      p.pumpNumber.toLowerCase().includes(q) ||
+      p.modelNumber.toLowerCase().includes(q) ||
+      p.stage.toLowerCase().includes(q) ||
+      p.make.toLowerCase().includes(q) ||
+      p.engineer.toLowerCase().includes(q)
+    );
+  }
+
+  const grid = document.getElementById('pumpGrid');
+  if (list.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted)">No pumps found matching your filter.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => `
+    <div class="pump-card" onclick="openPumpModal(${p.id})">
+      <div class="pump-card-top">
+        <div>
+          <div class="pump-number">${p.pumpNumber}</div>
+          <div class="pump-model">Model: ${p.modelNumber}</div>
+        </div>
+        <span class="stage-label ${stageClass(p.stage)}">${p.stage}</span>
+      </div>
+      <div class="pump-card-meta">
+        <span>⚙️ ${p.make}</span>
+        <span>💧 ${p.capacity}</span>
+        <span>⚡ ${p.motorPower}</span>
+        <span>🗓 Installed: ${p.installYear}</span>
+      </div>
+      <div class="pump-card-footer">
+        ${statusBadge(p.condition)}
+        <small style="color:var(--text-muted)">Eng: ${p.engineer.split(' ').pop()}</small>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderPumpGrid();
+}
+
+// ===== MODAL =====
+function openPumpModal(id) {
+  currentPumpId = id;
+  const p = pumps.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById('modalTitle').textContent = `Pump ${p.pumpNumber} – ${p.stage}`;
+  document.getElementById('modalSubtitle').textContent = `${p.make} | Model: ${p.modelNumber}`;
+
+  document.getElementById('modalBody').innerHTML = `
+    <div style="margin-bottom:14px">${statusBadge(p.condition)}</div>
+    <div class="detail-grid">
+      <div class="detail-item"><label>Pump Number</label><div class="detail-value">${p.pumpNumber}</div></div>
+      <div class="detail-item"><label>Stage</label><div class="detail-value">${p.stage}</div></div>
+      <div class="detail-item"><label>Model Number</label><div class="detail-value"><span class="tag">${p.modelNumber}</span></div></div>
+      <div class="detail-item"><label>Make / Brand</label><div class="detail-value">${p.make}</div></div>
+      <div class="detail-item"><label>Installation Year</label><div class="detail-value">${p.installYear}</div></div>
+      <div class="detail-item"><label>Capacity</label><div class="detail-value">${p.capacity}</div></div>
+      <div class="detail-item"><label>Motor Power</label><div class="detail-value">${p.motorPower}</div></div>
+      <div class="detail-item"><label>Voltage / Supply</label><div class="detail-value">${p.voltage}</div></div>
+      <div class="detail-item"><label>Current Rating</label><div class="detail-value">${p.currentRating}</div></div>
+      <div class="detail-item"><label>Last Maintenance</label><div class="detail-value">${p.lastMaintenance || '–'}</div></div>
+      <div class="detail-item"><label>Engineer / Staff</label><div class="detail-value">${p.engineer}</div></div>
+      <div class="detail-item"><label>Running Status</label><div class="detail-value">${p.isRunning ? '✅ Running' : '❌ Not Running'}</div></div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:0.73rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Remarks / Notes</div>
+      <div style="background:var(--bg);border-radius:8px;padding:12px 14px;font-size:0.88rem;line-height:1.55">${p.remarks || '—'}</div>
+    </div>
+    ${p.repairHistory && p.repairHistory.length > 0 ? `
+    <div>
+      <div style="font-size:0.73rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Repair / Maintenance History</div>
+      <div class="history-list">
+        ${p.repairHistory.map(h => `
+          <div class="history-item">
+            <div class="history-date">📅 ${h.date}</div>
+            <div>${h.note}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>` : ''}
+  `;
+
+  document.getElementById('pumpModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('pumpModal').classList.remove('open');
+}
+
+function openEditFromModal() {
+  closeModal();
+  showPage('edit');
+  setTimeout(() => openEditForm(currentPumpId), 100);
+}
+
+// ===== EDIT PAGE =====
+function renderPumpSelectList() {
+  const list = document.getElementById('pumpSelectList');
+  list.innerHTML = pumps.map(p => `
+    <div class="pump-select-item" id="sel-${p.id}" onclick="openEditForm(${p.id})">
+      <div>
+        <strong>${p.pumpNumber}</strong> — ${p.stage} — <span class="tag">${p.modelNumber}</span>
+      </div>
+      <div>${statusBadge(p.condition)}</div>
+    </div>
+  `).join('');
+}
+
+function openEditForm(id) {
+  currentPumpId = id;
+  const p = pumps.find(x => x.id === id);
+  if (!p) return;
+
+  document.querySelectorAll('.pump-select-item').forEach(el => el.classList.remove('selected'));
+  const selEl = document.getElementById('sel-' + id);
+  if (selEl) { selEl.classList.add('selected'); selEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+
+  const container = document.getElementById('editFormContainer');
+  container.innerHTML = `
+    <div class="edit-full-form">
+      <h2>✏️ Edit: ${p.pumpNumber} (${p.stage})</h2>
+
+      <div class="form-section">
+        <div class="form-section-title">Operational Status</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Current Condition</label>
+            <select id="ef-condition">
+              <option value="Running" ${p.condition==='Running'?'selected':''}>✅ Running</option>
+              <option value="Stopped" ${p.condition==='Stopped'?'selected':''}>⛔ Stopped</option>
+              <option value="Under Repair" ${p.condition==='Under Repair'?'selected':''}>🔧 Under Repair</option>
+              <option value="Breakdown" ${p.condition==='Breakdown'?'selected':''}>🚨 Breakdown</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Is Pump Running?</label>
+            <select id="ef-isRunning">
+              <option value="true" ${p.isRunning?'selected':''}>Yes – Currently Running</option>
+              <option value="false" ${!p.isRunning?'selected':''}>No – Not Running</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Under Repair?</label>
+            <select id="ef-underRepair">
+              <option value="false" ${!p.underRepair?'selected':''}>No</option>
+              <option value="true" ${p.underRepair?'selected':''}>Yes – Under Repair</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Last Maintenance Date</label>
+            <input type="date" id="ef-maintenance" value="${p.lastMaintenance || ''}">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Personnel</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Engineer / Staff Name</label>
+            <input type="text" id="ef-engineer" value="${p.engineer || ''}" placeholder="Responsible engineer name">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Remarks & Notes</div>
+        <div class="form-row single">
+          <div class="form-group">
+            <label>Remarks / Reason / Notes</label>
+            <textarea id="ef-remarks" rows="3" placeholder="e.g. Pump stopped due to voltage issue, pump sent for repair, engineer visit notes...">${p.remarks || ''}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Add New Repair / Maintenance Log Entry</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Log Date</label>
+            <input type="date" id="ef-logDate" value="${new Date().toISOString().slice(0,10)}">
+          </div>
+          <div class="form-group">
+            <label>Log Note / Description</label>
+            <input type="text" id="ef-logNote" placeholder="e.g. Bearing replaced, pump tested">
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="addLogEntry(${id})">+ Add Log Entry</button>
+      </div>
+
+      <div id="ef-historyPreview">
+        <div class="form-section-title" style="margin-top:8px">Repair History</div>
+        ${renderHistoryEdit(p)}
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <button class="btn btn-primary" onclick="saveEditForm(${id})">💾 Save Changes</button>
+        <button class="btn btn-outline" onclick="resetPump(${id})">↩ Reset to Default</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderHistoryEdit(p) {
+  if (!p.repairHistory || p.repairHistory.length === 0) return '<p style="font-size:0.85rem;color:var(--text-muted)">No history yet.</p>';
+  return `<div class="history-list">${p.repairHistory.map((h,i) => `
+    <div class="history-item" id="hitem-${p.id}-${i}">
+      <div class="history-date">📅 ${h.date}</div>
+      <div style="flex:1">${h.note}</div>
+      <button class="btn btn-outline btn-sm" style="padding:3px 10px;font-size:0.72rem" onclick="deleteLogEntry(${p.id},${i})">✕</button>
+    </div>
+  `).join('')}</div>`;
+}
+
+function addLogEntry(id) {
+  const date = document.getElementById('ef-logDate').value;
+  const note = document.getElementById('ef-logNote').value.trim();
+  if (!date || !note) { showToast('⚠ Please enter both date and note.', true); return; }
+  const p = pumps.find(x => x.id === id);
+  if (!p.repairHistory) p.repairHistory = [];
+  p.repairHistory.unshift({ date, note });
+  savePumps(pumps);
+  document.getElementById('ef-logNote').value = '';
+  document.getElementById('ef-historyPreview').innerHTML = `<div class="form-section-title" style="margin-top:8px">Repair History</div>${renderHistoryEdit(p)}`;
+  showToast('Log entry added!');
+}
+
+function deleteLogEntry(id, idx) {
+  const p = pumps.find(x => x.id === id);
+  p.repairHistory.splice(idx, 1);
+  savePumps(pumps);
+  document.getElementById('ef-historyPreview').innerHTML = `<div class="form-section-title" style="margin-top:8px">Repair History</div>${renderHistoryEdit(p)}`;
+  showToast('Entry removed.');
+}
+
+function saveEditForm(id) {
+  const p = pumps.find(x => x.id === id);
+  p.condition = document.getElementById('ef-condition').value;
+  p.isRunning = document.getElementById('ef-isRunning').value === 'true';
+  p.underRepair = document.getElementById('ef-underRepair').value === 'true';
+  p.lastMaintenance = document.getElementById('ef-maintenance').value;
+  p.engineer = document.getElementById('ef-engineer').value.trim();
+  p.remarks = document.getElementById('ef-remarks').value.trim();
+  savePumps(pumps);
+  renderPumpSelectList();
+  document.querySelectorAll('.pump-select-item').forEach(el => el.classList.remove('selected'));
+  const selEl = document.getElementById('sel-' + id);
+  if (selEl) selEl.classList.add('selected');
+  showToast('✅ Pump data saved successfully!');
+}
+
+function resetPump(id) {
+  if (!confirm('Reset this pump to default data? All custom edits will be lost.')) return;
+  const def = DEFAULT_PUMPS.find(x => x.id === id);
+  const idx = pumps.findIndex(x => x.id === id);
+  pumps[idx] = JSON.parse(JSON.stringify(def));
+  savePumps(pumps);
+  openEditForm(id);
+  showToast('Pump reset to defaults.');
+}
+
+// ===== SEARCH =====
+function handleGlobalSearch(q) {
+  searchQuery = q.trim();
+  if (document.getElementById('page-pumps').classList.contains('active')) renderPumpGrid();
+  if (document.getElementById('page-dashboard').classList.contains('active')) {
+    // highlight or filter dash table
+    const q2 = q.toLowerCase();
+    document.querySelectorAll('#dashTableBody tr').forEach(tr => {
+      tr.style.display = q2 === '' || tr.textContent.toLowerCase().includes(q2) ? '' : 'none';
+    });
+  }
+}
+
+// ===== HELPERS =====
+function statusBadge(condition) {
+  const map = {
+    'Running': 'status-running',
+    'Stopped': 'status-stopped',
+    'Under Repair': 'status-repair',
+    'Breakdown': 'status-breakdown'
+  };
+  return `<span class="status-badge ${map[condition] || ''}">${condition}</span>`;
+}
+
+function stageClass(stage) {
+  return stage === 'Stage 1' ? 'stage-1' : stage === 'Stage 2' ? 'stage-2' : 'stage-3';
+}
+
+function showToast(msg, isWarn) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isWarn ? 'var(--warn)' : 'var(--accent)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Close modal on overlay click
+document.getElementById('pumpModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
